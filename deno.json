@@ -1,0 +1,14 @@
+{
+	"name": "blogger",
+	"exports": { ".": "./mod.ts" },
+	"imports": {
+		"@deno/gfm": "jsr:@deno/gfm@^0.11.0",
+		"@std/csv": "jsr:@std/csv@^1.0.6",
+		"@std/fs": "jsr:@std/fs@^1.0.21",
+		"@std/html": "jsr:@std/html@^1.0.5",
+		"@std/path": "jsr:@std/path@^1.1.4"
+	},
+	"fmt": {
+		"useTabs": true
+	}
+}
