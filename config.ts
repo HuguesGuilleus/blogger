@@ -1,5 +1,5 @@
-import { walk, WalkOptions } from "@std/fs";
-import { dirname, join } from "@std/path";
+import { walk, type WalkOptions } from "@std/fs";
+import { dirname, join } from "@std/path/posix";
 
 /**
  * I/O interface to access file and write the output.
@@ -66,7 +66,7 @@ export async function OsConfigRead(
 			...options,
 			includeDirs: false,
 		}),
-		(entry) => entry.path.replace(basePath, ""),
+		(entry) => join("/", entry.path.replace(basePath, "")),
 	)).sort();
 
 	return {

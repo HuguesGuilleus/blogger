@@ -1,0 +1,89 @@
+:root {
+	color-scheme: light dark;
+}
+
+body {
+	font-family: Inter, sans-serif;
+	font-size: large;
+
+	max-width: 70ex;
+	margin: auto;
+	padding: 1rem;
+
+	color: light-dark(black, white);
+	background: light-dark(white, #222);
+}
+
+nav {
+	display: none;
+}
+
+@media (min-width:110ex) {
+	body.withtoc {
+		display: grid;
+		gap: 1rem;
+		max-width: 110ex;
+		grid-template-columns: 1fr 70ex;
+
+		nav {
+			display: block;
+			overflow-y: scroll;
+			position: sticky;
+			top: 1rem;
+			max-height: 95vh;
+			border-right: .4rem solid;
+			grid-column: 1 / 2;
+		}
+	}
+}
+
+.toci {
+	display: block;
+	text-decoration: none;
+	color: inherit;
+
+	&[data-w="true"] {
+		color: light-dark(white, black);
+		background: light-dark(#18191b, white);
+	}
+
+	&.toci2 {
+		margin-left: 2ex
+	}
+
+	&.toci3 {
+		margin-left: 4ex
+	}
+}
+
+header {
+	border: .4rem solid;
+	padding: 1rem;
+	font-weight: bold;
+
+	.title {
+		font-size: 250%;
+		text-transform: uppercase
+	}
+
+	.desc {
+		border-top: .4rem solid;
+		padding: 1rem 0 0;
+		margin: 1rem 0 0;
+	}
+}
+
+#s[type=search] {
+	width: 100%;
+	font: inherit;
+	margin: 1rem 0;
+}
+
+a {
+	color: inherit;
+}
+
+a:hover {
+	background: dodgerblue;
+	color: black;
+}
