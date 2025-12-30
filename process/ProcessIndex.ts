@@ -4,7 +4,7 @@ import Process from "./Process.ts";
 import { JS_SEARCH, STYLE } from "../front/front.ts";
 
 /**
- * Generated index. from `config.output_index()`.
+ * Generated index from `config.output_index()`.
  *
  * Call this process after other process.
  */

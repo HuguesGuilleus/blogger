@@ -5,10 +5,9 @@ import { type HTML, html, htmlRoot, htmlSec } from "../html.ts";
 import { JS_TOC } from "../front/front.ts";
 import Process from "./Process.ts";
 
-/** Render markdown file as HTML page. */
+/** Render `.md` markdown file as HTML page. */
 export default class ProcessMD extends Process {
 	static override inputExtension: string = ".md";
-	static override outputExtension: string = ".html";
 
 	static override process(
 		_config: Config,
@@ -39,7 +38,7 @@ export default class ProcessMD extends Process {
 }
 
 /** Render a markdown content to HTML.
- * @return Is not a completee HTML page.
+ * @return Not a complete HTML page.
  */
 export function RenderMarkdown(content: string): HTML {
 	class MyRender extends Renderer {

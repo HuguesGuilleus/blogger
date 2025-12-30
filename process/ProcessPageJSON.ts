@@ -3,7 +3,8 @@ import type { Config } from "../config.ts";
 import { type HTML, html, htmlRoot, htmlSec } from "../html.ts";
 import Process from "./Process.ts";
 
-/** @experimental */
+export type Element = string | [string, ...Element[]];
+
 export default class ProcessJSON extends Process {
 	static override inputExtension: string = ".page.json";
 	static override outputExtension: string = ".html";
@@ -63,7 +64,7 @@ export default class ProcessJSON extends Process {
 					"div",
 					html(
 						"header",
-						tags.length ? `[ #${tags.join(" #")} ]` : "",
+						!!tags.length && `[ #${tags.join(" #")} ]`,
 						html("div.title", title),
 						this.splitPath(path),
 						desc ? html("p.desc", desc) : "",
@@ -75,5 +76,3 @@ export default class ProcessJSON extends Process {
 		);
 	}
 }
-
-export type Element = string | [string, ...Element[]];

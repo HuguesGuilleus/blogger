@@ -2,10 +2,9 @@ import type { Config } from "../config.ts";
 import { html, htmlRoot, htmlSec } from "../html.ts";
 import Process from "./Process.ts";
 
-/** Render `.txt` filee inside basic HTML page. */
+/** Render `.txt` file inside basic HTML page. */
 export default class ProcessTXT extends Process {
 	static override inputExtension: string = ".txt";
-	static override outputExtension: string = ".html";
 
 	static override process(_config: Config, path: string, data: string): string {
 		const [title = path, ...lines] = data.split(/\r?\n\r?\n/);

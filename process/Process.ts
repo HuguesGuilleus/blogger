@@ -23,11 +23,18 @@ export default class Process {
 	static async processAll(config: Config): Promise<void> {
 		const targets = config.index.filter((p) => p.endsWith(this.inputExtension));
 		for (const p of targets) {
-			config.output(
-				p.substring(0, p.length - this.inputExtension.length) +
-					this.outputExtension,
-				await this.process(config, p, await config.readTextFile(p)),
-			);
+			let content = "";
+			try {
+				content = await this.process(config, p, await config.readTextFile(p));
+			} catch (err) {
+				content = String(err);
+			} finally {
+				await config.output(
+					p.substring(0, p.length - this.inputExtension.length) +
+						this.outputExtension,
+					content,
+				);
+			}
 		}
 	}
 

@@ -34,29 +34,29 @@ export type Output = {
 };
 
 /**
- * Create a input and output `Config` from OS file system.
+ * Create a input and output {@linkcode Config} from OS file system.
  * @param basePath The base path to read.
  * @param outPath The output directory
  * @returns The new Config object.
  */
-export async function OsConfig(
+export async function osConfig(
 	basePath?: string,
 	outPath: string = "public/",
 ): Promise<Config> {
 	const output = await osOutput(outPath);
-	const config = await OsConfigRead(basePath);
+	const config = await osConfigRead(basePath);
 	return Object.assign(config, output);
 }
 
 /**
- * A OS file system read only `Config`.
+ * A OS file system read only {@linkcode Config}.
  * @param basePath The base path to read.
  * @param options Options to walk inside basePath directories.
  * Field `includeDirs` is always `false`.
  * By default, ignore file that begin by a dot.
  * @returns The output does nothing.
  */
-export async function OsConfigRead(
+export async function osConfigRead(
 	basePath: string = ".",
 	options?: WalkOptions,
 ): Promise<Config> {
@@ -92,9 +92,8 @@ export function nopOutput(): Output {
 }
 
 /**
- * A OS file system `Output`.
+ * A OS file system {@linkcode Output}.
  * @param outPath The output directory. It will be remove at init.
- * @returns
  */
 export async function osOutput(
 	outPath: string,

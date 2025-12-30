@@ -2,8 +2,6 @@ import type { Config } from "../config.ts";
 
 /**
  * Copy all files from `config` who match any `includes` RegExps.
- * @param config
- * @param includes
  */
 export default async function ProcessCopy(
 	config: Config,

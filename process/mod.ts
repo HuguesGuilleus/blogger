@@ -8,7 +8,7 @@ import ProcessPageJSON from "./ProcessPageJSON.ts";
 import ProcessMD, { RenderMarkdown } from "./ProcessMD.ts";
 import ProcessTXT from "./ProcessTXT.ts";
 
-export const process = {
+export {
 	Process,
 	ProcessCopy,
 	ProcessGist,
@@ -17,14 +17,14 @@ export const process = {
 	ProcessPageJSON,
 	ProcessTXT,
 	RenderMarkdown,
-
-	/** Call common processors. */
-	async ProcesAll(config: Config) {
-		await ProcessGist.processAll(config);
-		await ProcessMD.processAll(config);
-		await ProcessPageJSON.processAll(config);
-		await ProcessTXT.processAll(config);
-
-		await ProcessIndex.processAll(config);
-	},
 };
+
+/** Call all common processors. */
+export async function ProcesAll(config: Config) {
+	await ProcessGist.processAll(config);
+	await ProcessMD.processAll(config);
+	await ProcessPageJSON.processAll(config);
+	await ProcessTXT.processAll(config);
+
+	await ProcessIndex.processAll(config);
+}
