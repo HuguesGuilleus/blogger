@@ -1,7 +1,7 @@
-#!/usr/bin/env -S deno run --allow-read=. --allow-write=front.json --allow-env --unstable-bundle
+#!/usr/bin/env -S deno run --allow-read=. --allow-write=front.json --unstable-bundle
 
 async function bundle(path: string) {
-	console.log(path, "...");
+	console.log(`bundle('${path}') ...`);
 	const result = await Deno.bundle({
 		entrypoints: [path],
 		platform: "browser",

@@ -2,14 +2,137 @@ import { JS_TOC } from "../front/front.ts";
 import type { Config } from "../config.ts";
 import { type HTML, html, htmlRoot, htmlSec } from "../html.ts";
 import Process from "./Process.ts";
+import { dirname, join as joinPath } from "@std/path/posix";
 
 export type Element = string | [string, ...Element[]];
 
+/**
+ * Take a special JSON and transform to rgular article web page.
+ *
+ * Page example:
+ * ```json
+ * {
+ *   "title": "Thee title",
+ *   "desc": "Th dscription, optionnal",
+ *   "tags": ["tag1", "tag2"],
+ *   "body": [
+ *     "",
+ *     "a simple text",
+ *     "<br",
+ *     "After the break",
+ *     "/h1 Heading of first level with count"
+ *     [
+ *       "<div.classA.classB",
+ *       "sub elment in the div",
+ *       "\\< text with a '<' at beegin"
+ *     ],
+ *     "/import sub.part.json"
+ *   ]
+ * }
+ * ```
+ */
 export default class ProcessJSON extends Process {
 	static override inputExtension: string = ".page.json";
-	static override outputExtension: string = ".html";
 
-	static override process(_config: Config, path: string, data: string): string {
+	/** If this tage */
+	static illgalHTMLTag = new Set([
+		// https://validator.w3.org/feed/docs/warning/SecurityRisk.html
+		"comment",
+		"embed",
+		"link",
+		"listing",
+		"meta",
+		"noscript",
+		"object",
+		"plaintext",
+		"script",
+		"xmp",
+	]);
+
+	/** Recursive render element to HTML with actions. */
+	static async renderElement(
+		e: Element,
+		actions: Record<
+			string,
+			(opt: string, content: HTML[]) => HTML | Promise<HTML>
+		>,
+	): Promise<HTML> {
+		if (Array.isArray(e)) {
+			const content = await Promise.all(
+				e.slice(1).map((sub) => this.renderElement(sub, actions)),
+			);
+			if (e[0].startsWith("/")) {
+				const [_, name, opt = ""] = e[0].match(/^\/(\S+)(?: ([^]*))?/) ?? [];
+				if (!actions[name]) throw new Error(`No action for: ${name}`);
+				return await actions[name](opt, content);
+			} else if (e[0].startsWith("\\")) {
+				return html("", e[0].slice(1), content);
+			} else {
+				const tag = e[0].replace(/^<?/, "");
+				if (this.illgalHTMLTag.has(tag)) throw new Error(`Illegal tag ${tag}`);
+				return html(tag, content);
+			}
+		} else {
+			if (/^\/\S+ /.test(e)) {
+				const [_, tag, rest] = e.match(/^\/(\S+) ([^]*)/) ?? [];
+				if (!actions[tag]) {
+					throw new Error(`Unknown action ${JSON.stringify(tag)}`);
+				}
+				return actions[tag](rest, []);
+			} else if (/^<[\w.]+ /.test(e)) {
+				const [_, tag, rest] = e.match(/^<([\w.]+) ([^]*)/) ?? [];
+				if (this.illgalHTMLTag.has(tag)) throw new Error(`Illegal tag ${tag}`);
+				return html(tag, rest);
+			} else if (e.startsWith("\\")) {
+				return html("", e.slice(1));
+			} else {
+				return html("", e);
+			}
+		}
+	}
+
+	/**
+	 * An object that handle '/xxx' element. The key are not slash preceded.
+	 * To custom action list, override this static method.
+	 */
+	static actions(
+		config: Config,
+		path: string,
+	): Record<string, (opt: string, content: HTML[]) => HTML | Promise<HTML>> {
+		let h1 = 0, h2 = 0, h3 = 0;
+		return {
+			h1(opt, content) {
+				h1++;
+				h2 = h3 = 0;
+				return html("h1", `${h1} `, opt, content);
+			},
+			h2(opt, content) {
+				h2++;
+				h3 = 0;
+				return html("h2", `${h1}.${h2} `, opt, content);
+			},
+			h3(opt, content) {
+				h3++;
+				return html("h3", `${h1}.${h2}.${h3} `, opt, content);
+			},
+			import: async function (opt, _content) {
+				const data = JSON.parse(
+					await config.readTextFile(joinPath(dirname(path), opt)),
+				) as Element;
+				return ProcessJSON.renderElement(["", ...data], this);
+			},
+		};
+	}
+
+	/** Parse JSON data, an render the page.
+	 * To custom output, oveerride this method.
+	 * @returns The output HTML page.
+	 */
+	static override async process(
+		config: Config,
+		path: string,
+		data: string,
+	): Promise<string> {
 		const {
 			title = path,
 			desc = "",
@@ -22,39 +145,13 @@ export default class ProcessJSON extends Process {
 			body: Element[];
 		};
 
-		let art = 0;
-		const actions = {
-			h1(content: HTML[]) {
-				return html("h1", content);
-			},
-			art(content: HTML[]) {
-				return html("p", html("b", `Article ${++art}.`), " ", content);
-			},
-		} as Record<string, (content: HTML[]) => HTML>;
-
-		function renderElement(e: Element): HTML {
-			if (Array.isArray(e) && e[0].startsWith("/")) {
-				return actions[e[0].slice(1)](e.slice(1).map(renderElement));
-			} else if (Array.isArray(e)) {
-				return html(e[0].replace(/^<?/, ""), e.slice(1).map(renderElement));
-			} else if (typeof e === "string" && /^<[\w.]+ /.test(e)) {
-				const [tag] = e.split(" ");
-				return html(tag.substring(1), e.substring(tag.length + 1));
-			} else if (typeof e === "string" && /^\/\w+ /.test(e)) {
-				const [_, tag, rest] = e.match(/^\/(\w+) ([^]*)/) ?? [];
-				return actions[tag]?.([html("", rest)]);
-			} else {
-				return html("", e);
-			}
-		}
-
 		return htmlRoot(
 			"html lang=" + this.lang,
 			html("head", [
 				htmlSec`<meta charset=utf-8>`,
 				htmlSec`<meta name=viewport content="width=device-width,initial-scale=1">`,
 				html("title", title),
-				desc ? htmlSec`<meta name=description content='${desc}'>` : "",
+				!!desc && htmlSec`<meta name=description content='${desc}'>`,
 				this.STYLE,
 			]),
 			html(
@@ -69,7 +166,10 @@ export default class ProcessJSON extends Process {
 						this.splitPath(path),
 						desc ? html("p.desc", desc) : "",
 					),
-					html("main", renderElement(["", ...body])),
+					html(
+						"main",
+						await this.renderElement(["", ...body], this.actions(config, path)),
+					),
 				),
 				JS_TOC,
 			),

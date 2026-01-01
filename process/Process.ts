@@ -28,6 +28,7 @@ export default class Process {
 				content = await this.process(config, p, await config.readTextFile(p));
 			} catch (err) {
 				content = String(err);
+				console.warn("Error in", p, ":", content);
 			} finally {
 				await config.output(
 					p.substring(0, p.length - this.inputExtension.length) +

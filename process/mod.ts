@@ -19,11 +19,17 @@ export {
 	RenderMarkdown,
 };
 
-/** Call all common processors. */
-export async function ProcesAll(config: Config) {
+/** Run the common processors:
+ * {@linkcode ProcessGist},
+ * {@linkcode ProcessMD},
+ * {@linkcode ProcessTXT},
+ * and at end {@linkcode ProcessIndex}
+ *
+ * Because {@linkcode ProcessPageJSON} is hight customisable, this function doesn't run it.
+ */
+export async function Run(config: Config) {
 	await ProcessGist.processAll(config);
 	await ProcessMD.processAll(config);
-	await ProcessPageJSON.processAll(config);
 	await ProcessTXT.processAll(config);
 
 	await ProcessIndex.processAll(config);
