@@ -14,6 +14,14 @@ body {
 	background: light-dark(white, #222);
 }
 
+body.w {
+	max-width: unset;
+
+	header {
+		max-width: 70ex;
+	}
+}
+
 nav {
 	display: none;
 }
@@ -48,11 +56,11 @@ nav {
 	}
 
 	&.toci2 {
-		margin-left: 2ex
+		padding-left: 1.5rem
 	}
 
 	&.toci3 {
-		margin-left: 4ex
+		padding-left: 3rem
 	}
 }
 
@@ -63,7 +71,6 @@ header {
 
 	.title {
 		font-size: 250%;
-		text-transform: uppercase
 	}
 
 	.desc {
@@ -84,6 +91,31 @@ a {
 }
 
 a:hover {
-	background: dodgerblue;
-	color: black;
+	background: dodgerblue !important;
+	color: black !important;
+}
+
+table {
+	width: 100%;
+	margin: 1rem 0;
+	border-spacing: 0;
+
+	tr,
+	td,
+	th {
+		border: solid .1rem grey;
+	}
+
+	tr:first-child {
+		top: 0;
+		position: sticky;
+
+		th {
+			background-color: light-dark(white, #222);
+		}
+	}
+
+	tr:hover {
+		background: dodgerblue;
+	}
 }

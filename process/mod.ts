@@ -2,15 +2,17 @@ import type { Config } from "../config.ts";
 
 import Process from "./Process.ts";
 import ProcessCopy from "./copy.ts";
+import ProcessCSV from "./ProcessCSV.ts";
 import ProcessGist from "./ProcessGist.ts";
 import ProcessIndex from "./ProcessIndex.ts";
-import ProcessPageJSON from "./ProcessPageJSON.ts";
 import ProcessMD, { RenderMarkdown } from "./ProcessMD.ts";
+import ProcessPageJSON from "./ProcessPageJSON.ts";
 import ProcessTXT from "./ProcessTXT.ts";
 
 export {
 	Process,
 	ProcessCopy,
+	ProcessCSV,
 	ProcessGist,
 	ProcessIndex,
 	ProcessMD,
@@ -20,6 +22,7 @@ export {
 };
 
 /** Run the common processors:
+ * {@linkcode ProcessCSV},
  * {@linkcode ProcessGist},
  * {@linkcode ProcessMD},
  * {@linkcode ProcessTXT},
@@ -28,6 +31,7 @@ export {
  * Because {@linkcode ProcessPageJSON} is hight customisable, this function doesn't run it.
  */
 export async function Run(config: Config) {
+	await ProcessCSV.processAll(config);
 	await ProcessGist.processAll(config);
 	await ProcessMD.processAll(config);
 	await ProcessTXT.processAll(config);

@@ -47,7 +47,7 @@ export default class ProcessIndex {
 			]),
 			html(
 				"body",
-				html("header", html("div.title", "Index"), Process.splitPath(path)),
+				html("header", html("div.title", "INDEX"), Process.splitPath(path)),
 				html(
 					"main",
 					html("input id=s type=search placeholder=Search"),
