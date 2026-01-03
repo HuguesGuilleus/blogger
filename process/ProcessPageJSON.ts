@@ -3,6 +3,7 @@ import type { Config } from "../config.ts";
 import { type HTML, html, htmlRoot, htmlSec } from "../html.ts";
 import Process from "./Process.ts";
 import { dirname, join as joinPath } from "@std/path/posix";
+import { ProcessIndex } from "./mod.ts";
 
 export type Element = string | [string, ...Element[]];
 
@@ -73,8 +74,8 @@ export default class ProcessJSON extends Process {
 				return html(tag, content);
 			}
 		} else {
-			if (/^\/\S+ /.test(e)) {
-				const [_, tag, rest] = e.match(/^\/(\S+) ([^]*)/) ?? [];
+			if (/^\/\S+/.test(e)) {
+				const [_, tag, rest] = e.match(/^\/(\S+)(?: ([^]*))?/) ?? [];
 				if (!actions[tag]) {
 					throw new Error(`Unknown action ${JSON.stringify(tag)}`);
 				}
@@ -120,6 +121,15 @@ export default class ProcessJSON extends Process {
 					await config.readTextFile(joinPath(dirname(path), opt)),
 				) as Element;
 				return ProcessJSON.renderElement(["", ...data], this);
+			},
+			index(_opt, _content) {
+				const base = dirname(path) + "/";
+				return ProcessIndex.html_index(
+					config.output_index()
+						.filter((p) => p.startsWith(base))
+						.map((p) => p.replace(base, ""))
+						.sort(),
+				);
 			},
 		};
 	}

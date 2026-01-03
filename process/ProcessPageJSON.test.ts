@@ -5,6 +5,12 @@ import { html } from "../html.ts";
 Deno.test("ProcessPageJSON", async (test) => {
 	await test.step("array", async () => {
 		assertEquals(
+			await ProcessJSON.renderElement(["/h"], {
+				"h": (opt, content) => html("h1", opt, content),
+			}),
+			{ h: `<h1></h1>` },
+		);
+		assertEquals(
 			await ProcessJSON.renderElement(["/h", "b"], {
 				"h": (opt, content) => html("h1", opt, content),
 			}),
@@ -27,6 +33,12 @@ Deno.test("ProcessPageJSON", async (test) => {
 	});
 
 	await test.step("string", async () => {
+		assertEquals(
+			await ProcessJSON.renderElement("/h", {
+				"h": (content) => html("h1", content),
+			}),
+			{ h: `<h1></h1>` },
+		);
 		assertEquals(
 			await ProcessJSON.renderElement("/h Title", {
 				"h": (content) => html("h1", content),

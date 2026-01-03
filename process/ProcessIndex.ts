@@ -1,5 +1,5 @@
 import type { Config } from "../config.ts";
-import { html, htmlRoot, htmlSec } from "../html.ts";
+import { type HTML, html, htmlAttr, htmlRoot, htmlSec } from "../html.ts";
 import Process from "./Process.ts";
 import { JS_SEARCH, STYLE } from "../front/front.ts";
 
@@ -48,16 +48,25 @@ export default class ProcessIndex {
 			html(
 				"body",
 				html("header", html("div.title", "INDEX"), Process.splitPath(path)),
-				html(
-					"main",
-					html("input id=s type=search placeholder=Search"),
-					html(
-						"ul",
-						files.map((p) => html("li.si", htmlSec`<a href='${p}'>${p}</a>`)),
-					),
-				),
-				JS_SEARCH,
+				html("main", this.html_index(files)),
 			),
+		);
+	}
+
+	/**
+	 * Create a search box and a index of file path.
+	 * @param files List of files path to print.
+	 * @returns
+	 */
+	static html_index(files: string[]): HTML {
+		return html(
+			"",
+			html("input id=s type=search placeholder=Search"),
+			html(
+				"ul",
+				files.map((p) => html("li.si", htmlAttr`a href='${p}'`(p))),
+			),
+			JS_SEARCH,
 		);
 	}
 }

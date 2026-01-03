@@ -5,7 +5,7 @@ export interface HTML {
 	h: string;
 }
 
-/** A string template. The value are escapeed. */
+/** A string template. The values are escaped. */
 export function htmlSec(t: TemplateStringsArray, ...values: string[]): HTML {
 	let h = "";
 	for (const i in values) {
@@ -13,6 +13,19 @@ export function htmlSec(t: TemplateStringsArray, ...values: string[]): HTML {
 	}
 	h += t[t.length - 1];
 	return { h };
+}
+
+/** A string template to create tag with attributes. The values are escaped. */
+export function htmlAttr(
+	t: TemplateStringsArray,
+	...values: string[]
+): (...children: CHILDREN[]) => HTML {
+	let tag = "";
+	for (const i in values) {
+		tag += t[i] + escape(values[i]);
+	}
+	tag += t[t.length - 1];
+	return (...children) => html(tag, ...children);
 }
 
 /** All allowed value for {@linkcode htmlRoot} or {@linkcode html}.
