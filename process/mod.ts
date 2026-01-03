@@ -1,4 +1,4 @@
-import type { Config } from "../config.ts";
+import { type Config, ConfigFilterInput } from "../config.ts";
 
 import Process from "./Process.ts";
 import ProcessCopy from "./copy.ts";
@@ -31,10 +31,11 @@ export {
  * Because {@linkcode ProcessPageJSON} is hight customisable, this function doesn't run it.
  */
 export async function Run(config: Config) {
-	await ProcessCSV.processAll(config);
-	await ProcessGist.processAll(config);
-	await ProcessMD.processAll(config);
-	await ProcessTXT.processAll(config);
+	const withoutGist = ConfigFilterInput(config, /.gist\//);
+	await ProcessCSV.processAll(withoutGist);
+	await ProcessMD.processAll(withoutGist);
+	await ProcessTXT.processAll(withoutGist);
 
+	await ProcessGist.processAll(config);
 	await ProcessIndex.processAll(config);
 }

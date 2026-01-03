@@ -33,6 +33,16 @@ export type Output = {
 	output(path: string, data: string | Uint8Array): Promise<void>;
 };
 
+export function ConfigFilterInput(config: Config, exclude: RegExp): Config {
+	return {
+		index: config.index.filter((path) => !exclude.test(path)),
+		readFile: (path) => config.readFile(path),
+		readTextFile: (path) => config.readTextFile(path),
+		output_index: () => config.output_index(),
+		output: (path, data) => config.output(path, data),
+	};
+}
+
 /**
  * Create a input and output {@linkcode Config} from OS file system.
  * @param basePath The base path to read.
