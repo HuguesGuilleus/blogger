@@ -14,14 +14,6 @@ body {
 	background: light-dark(white, #222);
 }
 
-body.w {
-	max-width: unset;
-
-	header {
-		max-width: 70ex;
-	}
-}
-
 nav {
 	display: none;
 }
@@ -31,7 +23,7 @@ nav {
 		display: grid;
 		gap: 1rem;
 		max-width: 110ex;
-		grid-template-columns: 1fr 70ex;
+		grid-template-columns: 40ex 1fr;
 
 		nav {
 			display: block;
@@ -42,6 +34,15 @@ nav {
 			border-right: .4rem solid;
 			grid-column: 1 / 2;
 		}
+	}
+}
+
+body.w {
+	max-width: unset;
+
+	header,
+	.fileText {
+		max-width: 70ex;
 	}
 }
 
@@ -117,5 +118,57 @@ table {
 
 	tr:hover {
 		background: dodgerblue;
+	}
+}
+
+.fileA::after {
+	content: "~>";
+}
+
+.fileText,
+.file {
+	border-left: dotted grey .3rem;
+	padding-left: 3rem;
+	box-sizing: border-box;
+}
+
+.file {
+	white-space: pre-wrap;
+	word-break: break-word;
+	list-style: decimal;
+	font-weight: bold;
+	tab-size: 4;
+
+	&>*::marker {
+		color: grey;
+	}
+
+	&>* {
+		display: list-item;
+	}
+
+	/* Keyword */
+	.ck {
+		color: light-dark(purple, orchid);
+	}
+
+	/* Identifier */
+	.ci {
+		color: light-dark(darkblue, deepskyblue);
+	}
+
+	/* Number */
+	.cn {
+		color: light-dark(darkgreen, limegreen);
+	}
+
+	/* String */
+	.cs {
+		color: light-dark(brown, orange);
+	}
+
+	/* Comment */
+	.cc {
+		color: light-dark(#595959, lightgray);
 	}
 }

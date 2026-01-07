@@ -1,7 +1,7 @@
 import type { Config } from "../config.ts";
 import { type HTML, html, htmlAttr, htmlRoot, htmlSec } from "../html.ts";
 import Process from "./Process.ts";
-import { JS_SEARCH, STYLE } from "../front/front.ts";
+import { JS_SEARCH } from "../front/front.ts";
 
 /**
  * Generated index from `config.output_index()`.
@@ -43,7 +43,7 @@ export default class ProcessIndex {
 				htmlSec`<meta charset=utf-8>`,
 				htmlSec`<meta name=viewport content="width=device-width,initial-scale=1">`,
 				html("title", "Index ", path),
-				STYLE,
+				Process.STYLE,
 			]),
 			html(
 				"body",
