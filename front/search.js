@@ -1,8 +1,9 @@
-s.i = [...document.querySelectorAll(".si")];
-s.oninput = () => {
-	const queries = s.value.toLocaleLowerCase().split(/\s+/);
-	s.i.map((searchItem) => {
-		searchItem.t ??= searchItem.innerText.toLocaleLowerCase();
-		searchItem.hidden = queries.some((query) => !searchItem.t.includes(query));
-	});
+s.i = [...document.querySelectorAll(".si")], L = "toLocaleLowerCase";
+s.oninput = (_) => {
+	s.q = s.value[L]().split(/\s+/);
+	s.i.map((searchItem) =>
+		searchItem.hidden = s.q.some((query) =>
+			!(searchItem.t ??= searchItem.innerText[L]()).includes(query)
+		)
+	);
 };

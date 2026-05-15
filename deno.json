@@ -11,5 +11,11 @@
 	},
 	"fmt": {
 		"useTabs": true
+	},
+	"tasks": {
+		"front": "cd front && ./gen.ts",
+		"gen": "deno task front && ./index.ts",
+		"doc": "deno doc --name=blogger --html *.ts && serv -l :8001 docs/",
+		"test": "clear && deno test --allow-env --doc"
 	}
 }

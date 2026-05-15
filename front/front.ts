@@ -1,5 +1,4 @@
 import type { HTML } from "../html.ts";
-
 import front from "./front.json" with { type: "json" };
 
 export const STYLE: HTML = {

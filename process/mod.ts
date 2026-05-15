@@ -31,11 +31,13 @@ export {
  * Because {@linkcode ProcessPageJSON} is hight customisable, this function doesn't run it.
  */
 export async function Run(config: Config) {
+	await ProcessGist.processAll(config);
+
 	const withoutGist = ConfigFilterInput(config, /.gist\//);
 	await ProcessCSV.processAll(withoutGist);
 	await ProcessMD.processAll(withoutGist);
 	await ProcessTXT.processAll(withoutGist);
 
-	await ProcessGist.processAll(config);
+	// await ProcessPageJSON.processAll(withoutGist);
 	await ProcessIndex.processAll(config);
 }

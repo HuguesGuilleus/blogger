@@ -80,6 +80,9 @@ export function html(tag: string, ...children: CHILDREN[]): HTML {
 	return { h };
 }
 
+/// A simple empty [`HTML`].
+export const HTML0: HTML = html("");
+
 function renderChildren(children: CHILDREN): string {
 	let h = "";
 	function append(child: CHILDREN) {

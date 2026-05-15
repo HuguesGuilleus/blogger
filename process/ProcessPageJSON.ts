@@ -1,6 +1,13 @@
 import { JS_TOC } from "../front/front.ts";
 import type { Config } from "../config.ts";
-import { type HTML, html, htmlRoot, htmlSec } from "../html.ts";
+import {
+	type HTML,
+	html,
+	HTML0,
+	htmlAttr,
+	htmlRoot,
+	htmlSec,
+} from "../html.ts";
 import Process from "./Process.ts";
 import { dirname, join as joinPath } from "@std/path/posix";
 import { ProcessIndex } from "./mod.ts";
@@ -59,6 +66,9 @@ export default class ProcessJSON extends Process {
 		>,
 	): Promise<HTML> {
 		if (Array.isArray(e)) {
+			if (e.length === 0) {
+				return HTML0;
+			}
 			const content = await Promise.all(
 				e.slice(1).map((sub) => this.renderElement(sub, actions)),
 			);
@@ -92,46 +102,65 @@ export default class ProcessJSON extends Process {
 		}
 	}
 
+	static customActions: (
+		config: Config,
+		path: string,
+	) => Record<string, (opt: string, content: HTML[]) => HTML | Promise<HTML>> =
+		(_, _1) => ({});
+
 	/**
 	 * An object that handle '/xxx' element. The key are not slash preceded.
-	 * To custom action list, override this static method.
+	 * To custom action list, overide [customActions].
 	 */
 	static actions(
 		config: Config,
 		path: string,
 	): Record<string, (opt: string, content: HTML[]) => HTML | Promise<HTML>> {
 		let h1 = 0, h2 = 0, h3 = 0;
-		return {
-			h1(opt, content) {
-				h1++;
-				h2 = h3 = 0;
-				return html("h1", `${h1} `, opt, content);
-			},
-			h2(opt, content) {
-				h2++;
-				h3 = 0;
-				return html("h2", `${h1}.${h2} `, opt, content);
-			},
-			h3(opt, content) {
-				h3++;
-				return html("h3", `${h1}.${h2}.${h3} `, opt, content);
-			},
-			import: async function (opt, _content) {
-				const data = JSON.parse(
-					await config.readTextFile(joinPath(dirname(path), opt)),
-				) as Element;
-				return ProcessJSON.renderElement(["", ...data], this);
-			},
-			index(_opt, _content) {
-				const base = dirname(path) + "/";
-				return ProcessIndex.html_index(
-					config.output_index()
-						.filter((p) => p.startsWith(base))
-						.map((p) => p.replace(base, ""))
-						.sort(),
-				);
-			},
-		};
+		return Object.assign(
+			{
+				h1(opt, content) {
+					h1++;
+					h2 = h3 = 0;
+					return html("h1", `${h1}. `, opt, content);
+				},
+				h2(opt, content) {
+					h2++;
+					h3 = 0;
+					return html("h2", `${h1}.${h2}. `, opt, content);
+				},
+				h3(opt, content) {
+					h3++;
+					return html("h3", `${h1}.${h2}.${h3}. `, opt, content);
+				},
+				a(href) {
+					return htmlAttr`a href="${href}"`(href);
+				},
+				import: async function (opt, _content) {
+					try {
+						const data = JSON.parse(
+							await config.readTextFile(joinPath(dirname(path), opt)),
+						) as Element;
+						return await ProcessJSON.renderElement(["", ...data], this);
+					} catch (cause) {
+						throw new Error(`Err when process '${opt}': ${cause}`);
+					}
+				},
+				index(_opt, _content) {
+					const base = dirname(path) + "/";
+					return ProcessIndex.html_index(
+						config.output_index()
+							.filter((p) => p.startsWith(base))
+							.map((p) => p.replace(base, ""))
+							.sort(),
+					);
+				},
+			} as Record<
+				string,
+				(opt: string, content: HTML[]) => HTML | Promise<HTML>
+			>,
+			this.customActions(config, path),
+		);
 	}
 
 	/** Parse JSON data, an render the page.

@@ -70,13 +70,14 @@ export async function osConfigRead(
 	basePath: string = ".",
 	options?: WalkOptions,
 ): Promise<Config> {
+	const basePathRegexp = new RegExp("^" + RegExp.escape(basePath));
 	const index = (await Array.fromAsync(
 		walk(basePath, {
 			match: [/^[^.][^/]*(\/[^.][^/]*)*$/],
 			...options,
 			includeDirs: false,
 		}),
-		(entry) => join("/", entry.path.replace(basePath, "")),
+		(entry) => join("/", entry.path.replace(basePathRegexp, "")),
 	)).sort();
 
 	return {
