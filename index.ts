@@ -19,7 +19,7 @@ export default async function make(config: Config) {
 }
 
 if (import.meta.main) {
-	const config = await osConfig("ex/");
+	const config = await osConfig("example/");
 	await make(config);
 	await make(config);
 	console.table(config.output_index());
