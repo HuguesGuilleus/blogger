@@ -3,7 +3,7 @@
 }
 
 body {
-	font-family: Inter, sans-serif;
+	font-family: Roboto, sans-serif;
 	font-size: large;
 
 	max-width: 70ex;
@@ -23,6 +23,7 @@ nav {
 		display: grid;
 		gap: 1rem;
 		max-width: 110ex;
+		margin: 1rem;
 		grid-template-columns: 40ex 1fr;
 
 		nav {
@@ -85,6 +86,11 @@ header {
 	width: 100%;
 	font: inherit;
 	margin: 1rem 0;
+}
+
+p {
+	text-indent: 2rem;
+	text-align: justify;
 }
 
 a {
@@ -150,6 +156,11 @@ table {
 	/* Keyword */
 	.ck {
 		color: light-dark(purple, orchid);
+	}
+
+	/* Language key */
+	.cv {
+		color: light-dark(maroon, darksalmon);
 	}
 
 	/* Identifier */

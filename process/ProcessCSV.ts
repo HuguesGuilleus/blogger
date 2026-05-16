@@ -25,9 +25,7 @@ export default class ProcessCSV extends Process {
 				html(
 					"table",
 					html("tr", head.map((cell) => html("th", cell))),
-					lines.slice(1).map((line) =>
-						html("tr", line.map((cell) => html("td", cell)))
-					),
+					lines.map((line) => html("tr", line.map((cell) => html("td", cell)))),
 				),
 			),
 		);

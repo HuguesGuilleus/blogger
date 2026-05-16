@@ -1,10 +1,11 @@
 import type { HTML } from "../../html.ts";
-import { langGO } from "./go.ts";
+import { langGO } from "./lang-go.ts";
 
 /** Split each line */
 export function* langTXT(data: string): Generator<string | HTML> {
-	for (const line of data.split(/(\r?\n)/)) {
-		yield line.endsWith("\n") ? "\n" : line;
+	for (const line of data.split(/\r?\n/)) {
+		yield line;
+		yield "\n";
 	}
 }
 
