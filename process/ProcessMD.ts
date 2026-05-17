@@ -1,6 +1,6 @@
 import { render as renderMD, Renderer } from "@deno/gfm";
 
-import type { Config } from "../config.ts";
+import type { InputConfig } from "../config.ts";
 import { type HTML, html, htmlRoot, htmlSec } from "../html.ts";
 import { JS_TOC } from "../front/front.ts";
 import Process from "./Process.ts";
@@ -10,7 +10,7 @@ export default class ProcessMD extends Process {
 	static override inputExtension: string = ".md";
 
 	static override process(
-		_config: Config,
+		_config: InputConfig,
 		path: string,
 		markdown: string,
 	): Promise<string> | string {

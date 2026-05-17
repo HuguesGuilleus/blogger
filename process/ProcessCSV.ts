@@ -1,5 +1,5 @@
 import { basename } from "@std/path/posix/basename";
-import type { Config } from "../config.ts";
+import type { InputConfig } from "../config.ts";
 import { html, htmlRoot, htmlSec } from "../html.ts";
 import { Process } from "./mod.ts";
 import * as csv from "@std/csv";
@@ -7,7 +7,11 @@ import * as csv from "@std/csv";
 export default class ProcessCSV extends Process {
 	static override inputExtension: string = ".csv";
 
-	static override process(_config: Config, path: string, data: string): string {
+	static override process(
+		_config: InputConfig,
+		path: string,
+		data: string,
+	): string {
 		const title = basename(path).replace(/\.csv$/, "");
 		const [head = [], ...lines] = csv.parse(data);
 

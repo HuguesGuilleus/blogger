@@ -1,0 +1,16 @@
+{
+	"title": "Plain page",
+	"desc": "Yolo !!!!!!!!!!!!!",
+	"body": [
+		"/h1 Yolo",
+		"Swag!",
+
+		"/h2 level B",
+		"<p Hello level B ...",
+		"/h3 level c",
+		"/import plain-json.part.json",
+
+		"<hr ",
+		"/index"
+	]
+}

@@ -1,0 +1,3 @@
+Plain text file
+
+It was in a kata directory to check kata exclusion of file.

@@ -1,5 +1,5 @@
 import { JS_TOC } from "../front/front.ts";
-import type { Config } from "../config.ts";
+import type { InputConfig } from "../config.ts";
 import {
 	type HTML,
 	html,
@@ -10,9 +10,12 @@ import {
 } from "../html.ts";
 import Process from "./Process.ts";
 import { dirname, join as joinPath } from "@std/path/posix";
-import { ProcessIndex } from "./mod.ts";
+import type { State } from "./State.ts";
+import GenIndex from "./GenIndex.ts";
 
 export type Element = string | [string, ...Element[]];
+
+const INDEX: HTML = htmlSec`<?index_${Math.random() + ""}?>`;
 
 /**
  * Take a special JSON and transform to rgular article web page.
@@ -43,7 +46,7 @@ export default class ProcessJSON extends Process {
 	static override inputExtension: string = ".page.json";
 
 	/** If this tage */
-	static illgalHTMLTag = new Set([
+	static #illgalHTMLTag = new Set([
 		// https://validator.w3.org/feed/docs/warning/SecurityRisk.html
 		"comment",
 		"embed",
@@ -80,19 +83,19 @@ export default class ProcessJSON extends Process {
 				return html("", e[0].slice(1), content);
 			} else {
 				const tag = e[0].replace(/^<?/, "");
-				if (this.illgalHTMLTag.has(tag)) throw new Error(`Illegal tag ${tag}`);
+				if (this.#illgalHTMLTag.has(tag)) throw new Error(`Illegal tag ${tag}`);
 				return html(tag, content);
 			}
 		} else {
 			if (/^\/\S+/.test(e)) {
-				const [_, tag, rest] = e.match(/^\/(\S+)(?: ([^]*))?/) ?? [];
-				if (!actions[tag]) {
-					throw new Error(`Unknown action ${JSON.stringify(tag)}`);
+				const [_, name, opt] = e.match(/^\/(\S+)(?: ([^]*))?/) ?? [];
+				if (!actions[name]) {
+					throw new Error(`Unknown action ${JSON.stringify(name)}`);
 				}
-				return actions[tag](rest, []);
+				return actions[name](opt, []);
 			} else if (/^<[\w.]+ /.test(e)) {
 				const [_, tag, rest] = e.match(/^<([\w.]+) ([^]*)/) ?? [];
-				if (this.illgalHTMLTag.has(tag)) throw new Error(`Illegal tag ${tag}`);
+				if (this.#illgalHTMLTag.has(tag)) throw new Error(`Illegal tag ${tag}`);
 				return html(tag, rest);
 			} else if (e.startsWith("\\")) {
 				return html("", e.slice(1));
@@ -103,7 +106,7 @@ export default class ProcessJSON extends Process {
 	}
 
 	static customActions: (
-		config: Config,
+		config: InputConfig,
 		path: string,
 	) => Record<string, (opt: string, content: HTML[]) => HTML | Promise<HTML>> =
 		(_, _1) => ({});
@@ -112,8 +115,8 @@ export default class ProcessJSON extends Process {
 	 * An object that handle '/xxx' element. The key are not slash preceded.
 	 * To custom action list, overide [customActions].
 	 */
-	static actions(
-		config: Config,
+	static #actions(
+		config: InputConfig,
 		path: string,
 	): Record<string, (opt: string, content: HTML[]) => HTML | Promise<HTML>> {
 		let h1 = 0, h2 = 0, h3 = 0;
@@ -147,13 +150,7 @@ export default class ProcessJSON extends Process {
 					}
 				},
 				index(_opt, _content) {
-					const base = dirname(path) + "/";
-					return ProcessIndex.html_index(
-						config.output_index()
-							.filter((p) => p.startsWith(base))
-							.map((p) => p.replace(base, ""))
-							.sort(),
-					);
+					return INDEX;
 				},
 			} as Record<
 				string,
@@ -168,10 +165,10 @@ export default class ProcessJSON extends Process {
 	 * @returns The output HTML page.
 	 */
 	static override async process(
-		config: Config,
+		config: InputConfig,
 		path: string,
 		data: string,
-	): Promise<string> {
+	): Promise<(state: State) => string> {
 		const {
 			title = path,
 			desc = "",
@@ -184,7 +181,7 @@ export default class ProcessJSON extends Process {
 			body: Element[];
 		};
 
-		return htmlRoot(
+		const page = htmlRoot(
 			"html lang=" + this.lang,
 			html("head", [
 				htmlSec`<meta charset=utf-8>`,
@@ -207,11 +204,20 @@ export default class ProcessJSON extends Process {
 					),
 					html(
 						"main",
-						await this.renderElement(["", ...body], this.actions(config, path)),
+						await this.renderElement(
+							["", ...body],
+							this.#actions(config, path),
+						),
 					),
 				),
 				JS_TOC,
 			),
 		);
+
+		return (state: State) =>
+			page.replaceAll(
+				INDEX.h,
+				() => GenIndex.htmlIndex(dirname(path), state.index).h,
+			);
 	}
 }

@@ -1,4 +1,4 @@
-import type { Config } from "../config.ts";
+import type { InputConfig } from "../config.ts";
 import { html, htmlRoot, htmlSec } from "../html.ts";
 import Process from "./Process.ts";
 
@@ -6,7 +6,11 @@ import Process from "./Process.ts";
 export default class ProcessTXT extends Process {
 	static override inputExtension: string = ".txt";
 
-	static override process(_config: Config, path: string, data: string): string {
+	static override process(
+		_config: InputConfig,
+		path: string,
+		data: string,
+	): string {
 		const [title = path, ...lines] = data.split(/\r?\n\r?\n/);
 
 		return htmlRoot(
@@ -20,7 +24,7 @@ export default class ProcessTXT extends Process {
 			html(
 				"body",
 				html("header", html("div.title", title), this.splitPath(path)),
-				lines.map((line) => html("p", line.replaceAll(/\r?\n/g, " "))),
+				lines.map((line) => html("p", line.replaceAll(/\s+/g, " ").trim())),
 			),
 		);
 	}

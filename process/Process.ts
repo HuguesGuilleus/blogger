@@ -1,8 +1,9 @@
-import type { Config } from "../config.ts";
+import type { InputConfig } from "../config.ts";
 import { STYLE } from "../front/front.ts";
 import { type HTML, html, htmlSec } from "../html.ts";
+import type { State } from "./State.ts";
 
-/** A generic class to apply one process on files with specific extension.
+/** A generic class to apply one process on files with a specific extension.
  * Only use as static.
  */
 export default class Process {
@@ -20,21 +21,23 @@ export default class Process {
 	 * Search all files with `inputExtension` and call `process`.
 	 * @param config
 	 */
-	static async processAll(config: Config): Promise<void> {
-		const targets = config.index.filter((p) => p.endsWith(this.inputExtension));
+	static async processAll(state: State, config: InputConfig): Promise<void> {
+		const targets = config.index
+			.filter((p) => p.endsWith(this.inputExtension));
 		for (const p of targets) {
-			let content = "";
+			const outputPath = p.slice(0, -this.inputExtension.length) +
+				this.outputExtension;
 			try {
-				content = await this.process(config, p, await config.readTextFile(p));
+				const data = await config.readTextFile(p),
+					content = await this.process(config, p, data);
+				if (typeof content === "string") {
+					state.blobs.set(outputPath, content);
+				} else {
+					state.waiting.set(outputPath, content);
+				}
 			} catch (err) {
-				content = String(err);
-				console.warn("Error in", p, ":", content);
-			} finally {
-				await config.output(
-					p.substring(0, p.length - this.inputExtension.length) +
-						this.outputExtension,
-					content,
-				);
+				state.blobs.set(outputPath, String(err));
+				console.warn("Error in", p, ":", err);
 			}
 		}
 	}
@@ -47,10 +50,10 @@ export default class Process {
 	 * @param _data File data
 	 */
 	static process(
-		_config: Config,
+		_config: InputConfig,
 		_path: string,
 		_data: string,
-	): Promise<string> | string {
+	): Promise<string> | string | Promise<(state: State) => string> {
 		throw new Error("no implemented");
 	}
 

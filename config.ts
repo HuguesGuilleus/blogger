@@ -1,12 +1,27 @@
 import { walk, type WalkOptions } from "@std/fs";
 import { dirname, join } from "@std/path/posix";
 
+export async function run<S>(config: Config<S>) {
+	await Promise.all(config.parsers.map((p) => p(config.state, config.input)));
+	config.render(config.state, config.output);
+}
+
+export type Config<S> = {
+	state: S;
+
+	input: InputConfig;
+	output: Output;
+
+	parsers: ((state: S, input: InputConfig) => void | Promise<void>)[];
+	render: (state: S, output: Output) => Promise<void>;
+};
+
 /**
  * I/O interface to access file and write the output.
  * Use of `/` as separator.
  * The directory are ignored in input and auto created in output operations.
  */
-export type Config = {
+export type InputConfig = {
 	/** Sorted regulard file paths. */
 	index: string[];
 	/**
@@ -19,43 +34,17 @@ export type Config = {
 	 * @param path The path of the file. Do not start with a slash.
 	 */
 	readTextFile(path: string): Promise<string>;
-} & Output;
-
-/** Saved generated file. */
-export type Output = {
-	/** Index of output file paths.  */
-	output_index(): string[];
-	/**
-	 * Save a generated file.
-	 * @param path The generated file path. Do no stard by a '/'.
-	 * @param data The data encoded as UTF-8 text or bytes.
-	 */
-	output(path: string, data: string | Uint8Array): Promise<void>;
 };
 
-export function ConfigFilterInput(config: Config, exclude: RegExp): Config {
+export function ExcludeConfigInput(
+	config: InputConfig,
+	exclude: string | RegExp,
+): InputConfig {
 	return {
-		index: config.index.filter((path) => !exclude.test(path)),
+		index: config.index.filter((path) => !path.match(exclude)),
 		readFile: (path) => config.readFile(path),
 		readTextFile: (path) => config.readTextFile(path),
-		output_index: () => config.output_index(),
-		output: (path, data) => config.output(path, data),
 	};
-}
-
-/**
- * Create a input and output {@linkcode Config} from OS file system.
- * @param basePath The base path to read.
- * @param outPath The output directory
- * @returns The new Config object.
- */
-export async function osConfig(
-	basePath?: string,
-	outPath: string = "public/",
-): Promise<Config> {
-	const output = await osOutput(outPath);
-	const config = await osConfigRead(basePath);
-	return Object.assign(config, output);
 }
 
 /**
@@ -64,12 +53,12 @@ export async function osConfig(
  * @param options Options to walk inside basePath directories.
  * Field `includeDirs` is always `false`.
  * By default, ignore file that begin by a dot.
- * @returns The output does nothing.
+ * @returns The new {@linkcode InputConfig} object.
  */
 export async function osConfigRead(
 	basePath: string = ".",
 	options?: WalkOptions,
-): Promise<Config> {
+): Promise<InputConfig> {
 	const basePathRegexp = new RegExp("^" + RegExp.escape(basePath));
 	const index = (await Array.fromAsync(
 		walk(basePath, {
@@ -84,22 +73,21 @@ export async function osConfigRead(
 		index,
 		readFile: (p) => Deno.readFile(join(basePath, p)),
 		readTextFile: (p) => Deno.readTextFile(join(basePath, p)),
-		...nopOutput(),
 	};
 }
 
+/** Saved generated file.
+ * @param path The generated file path. Do no stard by a '/'.
+ * @param data The data encoded as UTF-8 text or bytes.
+ */
+export type Output = (path: string, data: string | Uint8Array) => Promise<void>;
+
 /** A output that do nothing. */
-export function nopOutput(): Output {
-	const index = new Set<string>();
-	return {
-		output(path: string, _: string | Uint8Array): Promise<void> {
-			index.add(path);
-			return Promise.resolve();
-		},
-		output_index() {
-			return Array.from(index).sort();
-		},
-	};
+export function discardOutput(
+	_1: string,
+	_2: string | Uint8Array,
+): Promise<void> {
+	return Promise.resolve();
 }
 
 /**
@@ -118,26 +106,18 @@ export async function osOutput(
 	}
 
 	const existingOutDir = new Set();
-	const index = new Set<string>();
-	return {
-		async output(path: string, data: string | Uint8Array) {
-			index.add(path);
+	return async (path: string, data: string | Uint8Array) => {
+		path = join(outPath, path);
+		const dir = dirname(path);
+		if (!existingOutDir.has(dir)) {
+			await Deno.mkdir(dir, { recursive: true });
+			existingOutDir.add(dir);
+		}
 
-			path = join(outPath, path);
-			const dir = dirname(path);
-			if (!existingOutDir.has(dir)) {
-				await Deno.mkdir(dir, { recursive: true });
-				existingOutDir.add(dir);
-			}
-
-			if (typeof data === "string") {
-				await Deno.writeTextFile(path, data);
-			} else {
-				await Deno.writeFile(path, data);
-			}
-		},
-		output_index() {
-			return Array.from(index).sort();
-		},
+		if (typeof data === "string") {
+			await Deno.writeTextFile(path, data);
+		} else {
+			await Deno.writeFile(path, data);
+		}
 	};
 }
