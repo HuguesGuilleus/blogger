@@ -1,6 +1,7 @@
 {
-	"name": "blogger",
-	"version": "0.1",
+	"name": "@huguesguilleus/blogger",
+	"version": "0.1.0",
+	"license": "MIT",
 	"exports": { ".": "./mod.ts", "./html": "./html.ts" },
 	"imports": {
 		"@deno/gfm": "jsr:@deno/gfm@^0.11.0",
